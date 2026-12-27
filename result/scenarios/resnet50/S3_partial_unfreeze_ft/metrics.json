@@ -1,0 +1,14 @@
+{
+  "model": "resnet50",
+  "scenario": "S3_partial_unfreeze_ft",
+  "epochs_run": 14,
+  "best_val_acc": 0.4884,
+  "best_val_loss": 2.1497,
+  "test_acc": 0.4545,
+  "macro_precision": 0.4353,
+  "macro_recall": 0.4567,
+  "macro_f1": 0.4323,
+  "weighted_f1": 0.4332,
+  "latency_ms_per_img": 179.39,
+  "scenario_dir": "/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/resnet50/S3_partial_unfreeze_ft"
+}

@@ -1,0 +1,14 @@
+{
+  "model": "mobilenet_v2",
+  "scenario": "S1_feature_extraction",
+  "epochs_run": 7,
+  "best_val_acc": 0.4186,
+  "best_val_loss": 2.3498,
+  "test_acc": 0.5,
+  "macro_precision": 0.5053,
+  "macro_recall": 0.5083,
+  "macro_f1": 0.4901,
+  "weighted_f1": 0.4845,
+  "latency_ms_per_img": 56.55,
+  "scenario_dir": "/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/mobilenet_v2/S1_feature_extraction"
+}

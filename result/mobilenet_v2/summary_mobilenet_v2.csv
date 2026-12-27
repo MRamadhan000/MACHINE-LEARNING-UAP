@@ -1,0 +1,4 @@
+model,scenario,epochs_run,best_val_acc,best_val_loss,test_acc,macro_precision,macro_recall,macro_f1,weighted_f1,latency_ms_per_img,scenario_dir
+mobilenet_v2,S1_feature_extraction,7,0.4186,2.3498,0.5,0.5053,0.5083,0.4901,0.4845,56.55,/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/mobilenet_v2/S1_feature_extraction
+mobilenet_v2,S2_reg_head_class_weight,6,0.3953,2.3557,0.4818,0.4961,0.4833,0.4703,0.4682,93.08,/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/mobilenet_v2/S2_reg_head_class_weight
+mobilenet_v2,S3_partial_unfreeze_ft,11,0.4302,2.3533,0.4909,0.4858,0.4983,0.4699,0.4642,93.12,/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/mobilenet_v2/S3_partial_unfreeze_ft

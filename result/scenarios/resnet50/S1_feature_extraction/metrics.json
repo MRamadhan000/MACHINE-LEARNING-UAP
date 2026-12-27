@@ -1,0 +1,14 @@
+{
+  "model": "resnet50",
+  "scenario": "S1_feature_extraction",
+  "epochs_run": 4,
+  "best_val_acc": 0.4302,
+  "best_val_loss": 2.4603,
+  "test_acc": 0.4909,
+  "macro_precision": 0.5095,
+  "macro_recall": 0.4917,
+  "macro_f1": 0.4712,
+  "weighted_f1": 0.4701,
+  "latency_ms_per_img": 275.63,
+  "scenario_dir": "/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/resnet50/S1_feature_extraction"
+}

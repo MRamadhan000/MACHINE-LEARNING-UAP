@@ -1,0 +1,14 @@
+{
+  "model": "resnet50",
+  "scenario": "S2_reg_head_class_weight",
+  "epochs_run": 5,
+  "best_val_acc": 0.4651,
+  "best_val_loss": 2.445,
+  "test_acc": 0.4818,
+  "macro_precision": 0.5248,
+  "macro_recall": 0.485,
+  "macro_f1": 0.4793,
+  "weighted_f1": 0.4774,
+  "latency_ms_per_img": 169.4,
+  "scenario_dir": "/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/resnet50/S2_reg_head_class_weight"
+}

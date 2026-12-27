@@ -1,0 +1,14 @@
+{
+  "model": "mobilenet_v2",
+  "scenario": "S2_reg_head_class_weight",
+  "epochs_run": 6,
+  "best_val_acc": 0.3953,
+  "best_val_loss": 2.3557,
+  "test_acc": 0.4818,
+  "macro_precision": 0.4961,
+  "macro_recall": 0.4833,
+  "macro_f1": 0.4703,
+  "weighted_f1": 0.4682,
+  "latency_ms_per_img": 93.08,
+  "scenario_dir": "/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/mobilenet_v2/S2_reg_head_class_weight"
+}

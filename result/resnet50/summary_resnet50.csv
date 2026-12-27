@@ -1,0 +1,4 @@
+model,scenario,epochs_run,best_val_acc,best_val_loss,test_acc,macro_precision,macro_recall,macro_f1,weighted_f1,latency_ms_per_img,scenario_dir
+resnet50,S1_feature_extraction,4,0.4302,2.4603,0.4909,0.5095,0.4917,0.4712,0.4701,275.63,/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/resnet50/S1_feature_extraction
+resnet50,S2_reg_head_class_weight,5,0.4651,2.445,0.4818,0.5248,0.485,0.4793,0.4774,169.4,/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/resnet50/S2_reg_head_class_weight
+resnet50,S3_partial_unfreeze_ft,14,0.4884,2.1497,0.4545,0.4353,0.4567,0.4323,0.4332,179.39,/content/drive/MyDrive/uap-ml/exports_uap_batik/scenarios/resnet50/S3_partial_unfreeze_ft
