@@ -10,6 +10,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"] });
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5000";
 const TIMEOUT_MS = 60_000; // request pertama bisa lama karena model baru dimuat
+const MIN_LOADING_MS = 1500; // supaya animasi geser & skeleton sempat terlihat
 
 type ModelType = "MobileNetV2" | "ResNet50";
 
@@ -50,8 +51,10 @@ export default function KlasifikasiPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const isReadyToClassify = Boolean(file) && !isClassifying;
   const showHeatmap = view === "gradcam" && Boolean(result?.heatmapUrl);
+  const showPanel = isClassifying || result !== null; // panel 2 hanya muncul saat diproses / ada hasil
 
   useEffect(() => {
     return () => {
@@ -60,6 +63,13 @@ export default function KlasifikasiPage() {
   }, [previewUrl]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // Di HP panel 2 ada di bawah, jadi scroll ke sana setelah terbuka
+  useEffect(() => {
+    if (!showPanel || window.innerWidth >= 1024) return;
+    const t = setTimeout(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 700);
+    return () => clearTimeout(t);
+  }, [showPanel]);
 
   const resetResult = () => {
     setResult(null);
@@ -92,6 +102,7 @@ export default function KlasifikasiPage() {
     const model = MODELS.find((m) => m.id === selectedModel)!;
     const controller = new AbortController();
     abortRef.current = controller;
+    const startedAt = Date.now();
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
@@ -115,6 +126,8 @@ export default function KlasifikasiPage() {
       if (!res.ok || !json?.success || !json.data) {
         throw new Error(json?.message ?? `Server gagal memproses gambar (HTTP ${res.status}).`);
       }
+      clearTimeout(timer);
+      await new Promise((r) => setTimeout(r, Math.max(0, MIN_LOADING_MS - (Date.now() - startedAt))));
       if (controller.signal.aborted) return;
 
       const { prediction, confidence, explain_ai } = json.data;
@@ -145,14 +158,16 @@ export default function KlasifikasiPage() {
 
   return (
     <main className={`${jakarta.className} w-full bg-white`}>
+      <style>{`@keyframes muncul { from { opacity: 0; transform: translateY(10px); } }`}</style>
       <section
         id="klasifikasi"
         className="relative min-h-screen w-full overflow-hidden flex items-center justify-center px-6 py-8 md:px-10 lg:px-16"
       >
         <Image src="/bg2.jpeg" alt="" fill className="object-fill opacity-90 pointer-events-none select-none z-0" />
 
-        <div className="relative z-10 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div className="lg:col-span-6 flex flex-col justify-center">
+        <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-center">
+          {/* Panel 1: di tengah dulu, lalu terdorong ke kiri saat panel 2 melebar */}
+          <div className="w-full max-w-xl lg:w-[26rem] xl:w-[34rem] shrink-0 flex flex-col">
             <div className="mb-1.5">
               <Image src="/ornamen.png" alt="" width={160} height={26} className="object-contain" />
             </div>
@@ -219,7 +234,14 @@ export default function KlasifikasiPage() {
                   className="hidden"
                 />
                 <div className="relative w-12 h-12 mb-2">
-                  <Image src="/upload.png" alt="Ikon unggah gambar batik" fill className="object-contain" />
+                  {/* Setelah dipilih, ikon diganti pratinjau gambar */}
+                  <Image
+                    src={previewUrl ?? "/upload.png"}
+                    alt={previewUrl ? "Pratinjau gambar batik" : "Ikon unggah gambar batik"}
+                    fill
+                    unoptimized
+                    className={previewUrl ? "object-cover rounded-lg" : "object-contain"}
+                  />
                 </div>
                 <p className="text-sm font-semibold text-[#14233C] break-all">
                   {file?.name ?? "Seret dan lepas foto batik di sini, atau telusuri"}
@@ -241,12 +263,8 @@ export default function KlasifikasiPage() {
                   title={!file ? "Unggah gambar batik terlebih dahulu" : undefined}
                   className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-[#8B4D20] hover:bg-[#733E18] active:scale-[0.98] disabled:bg-[#B8A99A] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100 text-white text-sm font-bold shadow-sm transition-all"
                 >
-                  {isClassifying ? (
+                  {isClassifying && (
                     <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" />
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0" aria-hidden="true">
-                      <path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l1.5 4.5L19 9l-4.5 1.5L13 15l-1.5-4.5L7 9l4.5-1.5L13 3z" />
-                    </svg>
                   )}
                   <span>{isClassifying ? "Memproses..." : "Mulai Klasifikasi"}</span>
                 </button>
@@ -259,8 +277,16 @@ export default function KlasifikasiPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative bg-white/95 backdrop-blur-sm border border-[#E6DFD5] rounded-2xl p-5 shadow-sm overflow-hidden">
+          {/* Panel 2: tersembunyi (lebar 0 di desktop, tinggi 0 di HP) sampai klasifikasi dimulai */}
+          <div
+            ref={panelRef}
+            className={`w-full max-w-xl overflow-hidden transition-all duration-700 ease-in-out motion-reduce:transition-none ${
+              showPanel
+                ? "visible opacity-100 max-h-[60rem] mt-6 lg:mt-0 lg:ml-8 lg:w-[26rem] xl:w-[34rem]"
+                : "invisible opacity-0 max-h-0 lg:max-h-[60rem] lg:w-0"
+            }`}
+          >
+            <div className="relative w-full lg:w-[26rem] xl:w-[34rem] bg-white/95 backdrop-blur-sm border border-[#E6DFD5] rounded-2xl p-5 shadow-sm overflow-hidden">
               <div className="absolute top-0 right-0 w-24 h-24 pointer-events-none select-none opacity-85">
                 <Image src="/border.png" alt="" fill className="object-contain object-right-top" />
               </div>
@@ -269,57 +295,66 @@ export default function KlasifikasiPage() {
                 Hasil Klasifikasi
               </h2>
 
-              <div className="w-full h-40 md:h-44 bg-[#FAF7F2] border border-[#EAE2D6] rounded-xl flex items-center justify-center overflow-hidden mb-3.5">
-                {showHeatmap && heatmapError ? (
-                  <p className="text-xs text-[#9B2C2C]">Heatmap gagal dimuat dari server.</p>
-                ) : (
-                  <div className="relative w-32 h-32 md:w-36 md:h-36">
-                    <Image
-                      src={showHeatmap ? result!.heatmapUrl! : previewUrl || "/bg.jpeg"}
-                      alt={showHeatmap ? "Heatmap Grad-CAM" : "Gambar batik yang diunggah"}
-                      fill
-                      unoptimized={Boolean(previewUrl)}
-                      onError={() => showHeatmap && setHeatmapError(true)}
-                      className="object-cover rounded-lg"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {result?.heatmapUrl && (
-                <div className="flex justify-center gap-2 mb-3">
-                  {(["asli", "gradcam"] as const).map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      onClick={() => setView(v)}
-                      aria-pressed={view === v}
-                      className={`px-4 py-1 rounded-full text-[11px] font-bold border transition-colors ${
-                        view === v ? "bg-[#8B4D20] text-white border-[#8B4D20]" : "border-[#D8CFC3] text-[#4A5568] hover:bg-[#FAF7F2]"
-                      }`}
-                    >
-                      {v === "asli" ? "Gambar Asli" : "Grad-CAM"}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {showHeatmap && (
-                <p className="text-[11px] text-center text-[#718096] mb-3">
-                  Area berwarna hangat umumnya paling memengaruhi prediksi model.
-                </p>
-              )}
-
               {!result ? (
-                <div aria-live="polite" className="bg-[#FCFBF9] border border-[#EAE2D6] rounded-xl p-6 text-center">
-                  <p className={`text-xs text-[#4A5568] ${isClassifying ? "animate-pulse" : ""}`}>
-                    {isClassifying
-                      ? `Menganalisis gambar dengan ${selectedModel}...`
-                      : "Unggah gambar, lalu tekan Mulai Klasifikasi untuk melihat hasilnya."}
-                  </p>
+                /* Skeleton: bentuknya mengikuti susunan hasil */
+                <div role="status">
+                  <div className="animate-pulse motion-reduce:animate-none" aria-hidden="true">
+                    <div className="w-full h-40 md:h-44 bg-[#FAF7F2] rounded-xl flex items-center justify-center mb-3.5">
+                      <div className="w-32 h-32 md:w-36 md:h-36 rounded-lg bg-[#E8E2D8]" />
+                    </div>
+                    <div className="border border-[#EAE2D6] rounded-xl p-3.5 space-y-3">
+                      <div className="h-3 w-28 rounded bg-[#E8E2D8]" />
+                      <div className="h-8 w-48 rounded bg-[#E8E2D8]" />
+                      <div className="h-3 w-40 rounded bg-[#E8E2D8]" />
+                      <div className="h-2 w-full rounded-full bg-[#E8E2D8]" />
+                      <div className="h-3 w-24 rounded bg-[#E8E2D8]" />
+                    </div>
+                  </div>
+                  <p className="text-xs text-center text-[#4A5568] mt-3">Menganalisis gambar dengan {selectedModel}...</p>
                 </div>
               ) : (
-                <div aria-live="polite">
+                <div aria-live="polite" className="animate-[muncul_0.5s_ease-out] motion-reduce:animate-none">
+                  <div className="w-full h-40 md:h-44 bg-[#FAF7F2] border border-dashed border-[#D8CFC3] rounded-xl flex items-center justify-center overflow-hidden mb-3.5">
+                    {showHeatmap && heatmapError ? (
+                      <p className="text-xs text-[#9B2C2C]">Heatmap gagal dimuat dari server.</p>
+                    ) : (
+                      <div className="relative w-32 h-32 md:w-36 md:h-36">
+                        <Image
+                          src={showHeatmap ? result.heatmapUrl! : previewUrl!}
+                          alt={showHeatmap ? "Heatmap Grad-CAM" : "Gambar batik yang diunggah"}
+                          fill
+                          unoptimized
+                          onError={() => showHeatmap && setHeatmapError(true)}
+                          className="object-cover rounded-lg"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {result.heatmapUrl && (
+                    <div className="flex justify-center gap-2 mb-3">
+                      {(["asli", "gradcam"] as const).map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          onClick={() => setView(v)}
+                          aria-pressed={view === v}
+                          className={`px-4 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                            view === v ? "bg-[#8B4D20] text-white border-[#8B4D20]" : "border-[#D8CFC3] text-[#4A5568] hover:bg-[#FAF7F2]"
+                          }`}
+                        >
+                          {v === "asli" ? "Gambar Asli" : "Grad-CAM"}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {showHeatmap && (
+                    <p className="text-[11px] text-center text-[#718096] mb-3">
+                      Area berwarna hangat umumnya paling memengaruhi prediksi model.
+                    </p>
+                  )}
+
                   <div className="relative bg-[#FCFBF9] border border-[#EAE2D6] rounded-xl p-3.5">
                     <div className="absolute -top-1 right-3.5 w-8 h-10 pointer-events-none select-none">
                       <Image src="/badge.png" alt="" fill className="object-contain object-top" />
@@ -331,7 +366,7 @@ export default function KlasifikasiPage() {
                     </p>
                     <div className="w-full h-2 bg-[#E8E2D8] rounded-full mt-2 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#8B4D20] to-[#D4A62A] rounded-full transition-all duration-500"
+                        className="h-full bg-gradient-to-r from-[#8B4D20] to-[#D4A62A] rounded-full"
                         style={{ width: `${result.confidence}%` }}
                       />
                     </div>
