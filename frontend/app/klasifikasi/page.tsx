@@ -247,11 +247,15 @@ export default function KlasifikasiPage() {
                   {file?.name ?? "Seret dan lepas foto batik di sini, atau telusuri"}
                 </p>
                 <p className="text-[11px] text-[#718096] mt-0.5">Mendukung format JPG, PNG, JPEG (Maks. 5MB)</p>
-                <button
+             <button
                   type="button"
-                  className="mt-3 px-5 py-1.5 rounded-full bg-[#8B4D20] hover:bg-[#733E18] text-white text-xs font-bold transition-colors"
+                  className={`mt-3 px-5 py-1.5 rounded-full text-xs font-bold transition-colors border ${
+                    file
+                      ? "bg-white text-[#8B4D20] border-[#8B4D20] hover:bg-[#FAF7F2]"
+                      : "bg-[#8B4D20] text-white border-[#8B4D20] hover:bg-[#733E18]"
+                  }`}
                 >
-                  Unggah Gambar
+                  {file ? "Ganti Gambar" : "Unggah Gambar"}
                 </button>
               </div>
 

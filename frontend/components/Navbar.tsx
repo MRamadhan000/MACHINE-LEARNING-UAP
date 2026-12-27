@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Alegreya } from "next/font/google";
-import { FaBars, FaXmark, FaRegCircleUser } from "react-icons/fa6";
+import { FaBars, FaXmark } from "react-icons/fa6";
 
 const serif = Alegreya({ subsets: ["latin"], weight: "700" });
 
@@ -29,7 +29,9 @@ export function Navbar() {
 
   const links = (itemClass: string) =>
     NAV_ITEMS.map((item) => {
-      const isActive = pathname.startsWith(item.href);
+      // "/" harus sama persis, karena semua alamat diawali "/"
+      const isActive =
+        item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
 
       return (
         <Link
@@ -56,6 +58,15 @@ export function Navbar() {
           {links("py-1.5")}
         </nav>
 
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-label={open ? "Tutup menu" : "Buka menu"}
+          className={`col-start-3 grid justify-self-end md:hidden ${ICON_BUTTON}`}
+        >
+          {open ? <FaXmark aria-hidden="true" /> : <FaBars aria-hidden="true" />}
+        </button>
       </div>
 
       {open && (
