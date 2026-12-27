@@ -9,7 +9,6 @@ import {
 import {
   FaRotateRight,
   FaArrowsLeftRight,
-  FaMagnifyingGlassPlus,
   FaSliders,
   FaUpRightAndDownLeftFromCenter,
   FaDroplet,
@@ -24,16 +23,16 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"] });
 
 const AUGMENTATIONS = [
   {
-    label: "Rotasi Acak",
-    icon: <FaRotateRight className="w-4 h-4" aria-hidden="true" />,
-  },
-  {
     label: "Flip Horizontal",
     icon: <FaArrowsLeftRight className="w-4 h-4" aria-hidden="true" />,
   },
   {
-    label: "Zoom & Crop",
-    icon: <FaMagnifyingGlassPlus className="w-4 h-4" aria-hidden="true" />,
+    label: "Rotasi Positif",
+    icon: <FaRotateRight className="w-4 h-4" aria-hidden="true" />,
+  },
+  {
+    label: "Rotasi Negatif",
+    icon: <FaRotateRight className="w-4 h-4 -scale-x-100" aria-hidden="true" />,
   },
   {
     label: "Color Jitter",
@@ -47,40 +46,40 @@ const SAMPLE_SAMPLES = [
     tag: "Original",
     title: "Citra Asli",
     param: "Baseline (0°)",
-    src: "/hero-right.png",
-    imageClass: "object-contain scale-100",
+    src: "/aug/ori.png",
+    imageClass: "object-contain",
   },
   {
-    id: "rotasi",
+    id: "flip-h",
     tag: "Aug 1",
-    title: "Rotasi Acak",
-    param: "±18° rotate",
-    src: "/hero-right.png",
-    imageClass: "object-contain rotate-[18deg] scale-105",
-  },
-  {
-    id: "flip",
-    tag: "Aug 2",
     title: "Flip Horizontal",
-    param: "scaleX(-1)",
-    src: "/hero-right.png",
-    imageClass: "object-contain -scale-x-100",
+    param: "Cerminkan kiri-kanan",
+    src: "/aug/flip-h.png",
+    imageClass: "object-contain",
   },
   {
-    id: "zoom",
+    id: "rot-pos",
+    tag: "Aug 2",
+    title: "Rotasi Positif",
+    param: "+8°, +12°, atau +15°",
+    src: "/aug/rot-pos.png",
+    imageClass: "object-contain",
+  },
+  {
+    id: "rot-neg",
     tag: "Aug 3",
-    title: "Zoom & Crop",
-    param: "1.35× center crop",
-    src: "/hero-right.png",
-    imageClass: "object-contain scale-[1.35]",
+    title: "Rotasi Negatif",
+    param: "-8°, -12°, atau -15°",
+    src: "/aug/rot-neg.png",
+    imageClass: "object-contain",
   },
   {
-    id: "jitter",
+    id: "color-jitter",
     tag: "Aug 4",
     title: "Color Jitter",
-    param: "contrast & hue shift",
-    src: "/hero-right.png",
-    imageClass: "object-contain contrast-125 saturate-150 hue-rotate-[18deg]",
+    param: "Saturation 0,92–1,08",
+    src: "/aug/color-jitter.png",
+    imageClass: "object-contain",
   },
 ];
 
@@ -89,43 +88,52 @@ const TRAIN_BREAKDOWN = [
     id: "ori",
     label: "Ori",
     detail: "Citra asli",
-    share: "25%",
-    count: 100,
+    share: "20%",
+    count: 760,
     color: "bg-[#8B4D20]",
     text: "text-white",
   },
   {
     id: "aug1",
     label: "Aug 1",
-    detail: "Rotasi Acak",
-    share: "25%",
-    count: 100,
+    detail: "Flip Horizontal",
+    share: "20%",
+    count: 760,
     color: "bg-[#A8642D]",
     text: "text-white",
   },
   {
     id: "aug2",
     label: "Aug 2",
-    detail: "Flip Horizontal",
-    share: "25%",
-    count: 100,
+    detail: "Rotasi Positif",
+    share: "20%",
+    count: 760,
     color: "bg-[#C7853C]",
     text: "text-[#14233C]",
   },
   {
     id: "aug3",
     label: "Aug 3",
-    detail: "Zoom & Crop",
-    share: "25%",
-    count: 100,
+    detail: "Rotasi Negatif",
+    share: "20%",
+    count: 760,
     color: "bg-[#E2B54B]",
+    text: "text-[#14233C]",
+  },
+  {
+    id: "aug4",
+    label: "Aug 4",
+    detail: "Color Jitter",
+    share: "20%",
+    count: 760,
+    color: "bg-[#EBDDBD]",
     text: "text-[#14233C]",
   },
 ];
 
 // Tiap baris: [parameter, S1, S2, S3]; satu nilai = berlaku untuk ketiganya
 const buildConfigs = (layer: string, fineTuneLr: string): string[][] => [
-  ["Jumlah kelas", "18"],
+  ["Jumlah kelas", "20"],
   ["Loss function", "Categorical Crossentropy"],
   ["Backbone", "Beku", "Beku", `Buka ${layer}`],
   ["Optimizer", "AdamW", "AdamW", "AdamW"],
@@ -191,15 +199,13 @@ const SCENARIOS = [
 const MODEL_CARDS = [
   {
     name: "MobileNetV2",
-    accuracy: "92.4%",
+    accuracy: "50,00%",
     subtitle: "Ringan & Cepat (Untuk Mobile/Web)",
-    chartSrc: "/badge.png",
   },
   {
     name: "ResNet50",
-    accuracy: "94.8%",
-    subtitle: "Deep Residual (Akurasi Tinggi)",
-    chartSrc: "/badge.png",
+    accuracy: "49,09%",
+    subtitle: "Deep Residual (Fitur Lebih Dalam)",
   },
 ];
 
@@ -245,8 +251,8 @@ function DatasetCard() {
       </h2>
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         {[
-          { value: "500", label: "citra batik" },
-          { value: "18", label: "kelas motif" },
+          { value: "956", label: "citra batik bersih" },
+          { value: "20", label: "kelas motif" },
         ].map((item) => (
           <div
             key={item.label}
@@ -358,7 +364,7 @@ export default function ArsitekturPage() {
                 transition={{ duration: 0.7, ease: "easeOut" }}
                 className="h-full bg-[#8B4D20] text-white text-xs md:text-sm font-semibold flex items-center justify-center px-2 whitespace-nowrap"
               >
-                Latih / Train: 400 (80%)
+                Latih / Train: 760 (80%)
               </motion.div>
               <motion.div
                 initial={{ width: 0 }}
@@ -366,7 +372,7 @@ export default function ArsitekturPage() {
                 transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
                 className="h-full bg-[#D4A62A] text-[#14233C] text-[11px] font-semibold flex items-center justify-center px-1 whitespace-nowrap"
               >
-                Val: 50 (10%)
+                Val: 86 (10%)
               </motion.div>
               <motion.div
                 initial={{ width: 0 }}
@@ -374,7 +380,7 @@ export default function ArsitekturPage() {
                 transition={{ duration: 0.7, delay: 0.25, ease: "easeOut" }}
                 className="h-full bg-[#14233C] text-white text-[11px] font-semibold flex items-center justify-center px-1 whitespace-nowrap"
               >
-                Test: 50 (10%)
+                Test: 110 (10%)
               </motion.div>
             </div>
 
@@ -396,14 +402,14 @@ export default function ArsitekturPage() {
               <div className="w-[20%]" />
             </div>
 
-            {/* Rincian Komposisi Data Latih / Train (400 citra) */}
+            {/* Rincian Komposisi Data Latih / Train (760 citra asli) */}
             <div className="rounded-xl border border-[#EAE2D6] bg-[#FCFBF9] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs md:text-sm font-semibold text-[#14233C]">
-                  Komposisi Data Latih / Train (400 Citra)
+                  Komposisi Data Latih / Train (760 Citra Asli)
                 </p>
                 <span className="text-[11px] font-medium text-[#4A5568]">
-                  4 × 25% (100 citra / bagian)
+                  760 asli + 4 × 760 augmentasi
                 </span>
               </div>
 
@@ -425,7 +431,7 @@ export default function ArsitekturPage() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
                 {TRAIN_BREAKDOWN.map((item) => (
                   <div
                     key={item.id}
@@ -489,7 +495,9 @@ export default function ArsitekturPage() {
                   key={sample.id}
                   className="rounded-xl border border-[#EAE2D6] bg-[#FCFBF9] p-2.5 flex flex-col gap-2"
                 >
-                  <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[#FAF7F2] border border-[#E6DFD5]">
+                  <div className={`relative aspect-square w-full overflow-hidden rounded-lg bg-[#FAF7F2] border ${
+                    sample.id === "ori" ? "border-2 border-[#8B4D20]" : "border-[#E6DFD5]"
+                  }`}>
                     <img
                       src={sample.src}
                       alt={`Contoh ${sample.title}`}
@@ -539,7 +547,7 @@ export default function ArsitekturPage() {
                     Resize
                   </p>
                   <p className="text-[11px] text-[#5A6577] leading-tight mt-0.5">
-                    255 × 255 px
+                    224 × 224 px
                   </p>
                 </div>
               </div>
@@ -687,42 +695,24 @@ export default function ArsitekturPage() {
           </section>
           <Connector />
           <Fork n={2} show="hidden md:block" />
-          {/* Evaluasi Model */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {MODEL_CARDS.map((model) => (
-              <section
-                key={model.name}
-                className="relative overflow-hidden rounded-2xl bg-white/95 backdrop-blur-sm border border-[#E6DFD5] shadow-sm p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-              >
-                <CardCornerOrnament />
-
-                <div className="space-y-2.5 pr-10 sm:pr-4">
-                  <h2
-                    className={`${greatVibes.className} text-4xl text-[#14233C] leading-none`}
-                  >
-                    {model.name}
-                  </h2>
-                  <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#ECC246]/25 border border-[#D4A62A]/60 text-[#14233C] text-xs md:text-sm font-bold">
-                    Akurasi: {model.accuracy}
-                  </div>
-                  <p className="text-xs md:text-sm text-[#4A5568]">
-                    {model.subtitle}
-                  </p>
-                </div>
-
-                <div className="shrink-0 w-full sm:w-48 rounded-xl border border-[#EAE2D6] bg-[#FCFBF9] p-2.5">
-                  <p className="text-[11px] font-semibold text-[#14233C] mb-1.5">
-                    Grafik Training &amp; Validasi
-                  </p>
-                  <img
-                    src={model.chartSrc}
-                    alt={`Grafik training ${model.name}`}
-                    className="w-full h-24 object-contain rounded-lg bg-white border border-[#F0EAE1]"
-                  />
-                </div>
-              </section>
-            ))}
-          </div>
+        {/* Evaluasi Model */}
+<div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+  {MODEL_CARDS.map((model) => (
+    <section
+      key={model.name}
+      className="relative overflow-hidden rounded-2xl bg-white/95 backdrop-blur-sm border border-[#E6DFD5] shadow-sm px-12 py-6 flex flex-col items-center text-center gap-2.5"
+    >
+      <CardCornerOrnament />
+      <h2 className={`${greatVibes.className} text-4xl text-[#14233C] leading-none`}>
+        {model.name}
+      </h2>
+      <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#ECC246]/25 border border-[#D4A62A]/60 text-[#14233C] text-xs md:text-sm font-bold">
+        Akurasi: {model.accuracy}
+      </div>
+      <p className="text-xs md:text-sm text-[#4A5568]">{model.subtitle}</p>
+    </section>
+  ))}
+</div>
           <Connector />
           <section className="relative mx-auto max-w-2xl overflow-hidden rounded-3xl border-2 border-[#D4A62A] bg-white/95 px-6 py-10 md:px-12 text-center shadow-md">
             {[

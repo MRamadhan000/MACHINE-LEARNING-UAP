@@ -10,19 +10,35 @@ const greatVibes = Great_Vibes({ subsets: ["latin"], weight: "400" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: "600" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"] });
 
-// Data 20 motif batik untuk Section 2 (nama file = nama motif tanpa spasi)
+// Data 20 motif sesuai folder data-split dan gambar representatif di public/batik-motif.
 const BATIK_MOTIFS = [
-  "Parang", "Kawung", "Megamendung", "Sido Mukti", "Truntum",
-  "Sekar Jagad", "Tambal", "Ceplok", "Slobog", "Lereng",
-  "Gringsing", "Pring Sedapur", "Tujuh Rupa", "Lasem", "Buket Rebung",
-  "Garutan", "Priangan", "Sidomulyo", "Nitik", "Banyumasan",
-].map((name) => {
-  const id = name.toLowerCase().replace(/\s+/g, "");
-  return { id, name, count: 25, img: `/images/dummy-batik/${id}.jpg` };
-});
+  { id: "batik-bali", name: "Batik Bali", count: 50 },
+  { id: "batik-betawi", name: "Batik Betawi", count: 49 },
+  { id: "batik-celup", name: "Batik Celup", count: 50 },
+  { id: "batik-cendrawasih", name: "Batik Cendrawasih", count: 49 },
+  { id: "batik-ceplok", name: "Batik Ceplok", count: 48 },
+  { id: "batik-ciamis", name: "Batik Ciamis", count: 49 },
+  { id: "batik-garutan", name: "Batik Garutan", count: 48 },
+  { id: "batik-gentongan", name: "Batik Gentongan", count: 50 },
+  { id: "batik-kawung", name: "Batik Kawung", count: 38 },
+  { id: "batik-keraton", name: "Batik Keraton", count: 50 },
+  { id: "batik-lasem", name: "Batik Lasem", count: 50 },
+  { id: "batik-megamendung", name: "Batik Megamendung", count: 46 },
+  { id: "batik-parang", name: "Batik Parang", count: 47 },
+  { id: "batik-pekalongan", name: "Batik Pekalongan", count: 48 },
+  { id: "batik-priangan", name: "Batik Priangan", count: 47 },
+  { id: "batik-sekar", name: "Batik Sekar", count: 44 },
+  { id: "batik-sidoluhur", name: "Batik Sidoluhur", count: 50 },
+  { id: "batik-sidomukti", name: "Batik Sidomukti", count: 44 },
+  { id: "batik-sogan", name: "Batik Sogan", count: 49 },
+  { id: "batik-tambal", name: "Batik Tambal", count: 50 },
+].map((motif) => ({
+  ...motif,
+  img: `/batik-motif/${motif.id}.jpg`,
+}));
 
 const KPIS = [
-  { label: "Total Dataset", value: "500 Gambar", note: "Dataset Kaggle", icon: "/klasifikasi/kpi-total.png" },
+  { label: "Total Dataset", value: "956 Gambar", note: "Dataset Bersih", icon: "/klasifikasi/kpi-total.png" },
   { label: "Jumlah Jenis Batik", value: "20 Motif", note: "Motif Terklasifikasi", icon: "/klasifikasi/kpi-motif.png" },
   { label: "Jenis Data", value: "Citra", note: "Gambar kain (.jpg, .png)", icon: "/klasifikasi/kpi-jenis.png" },
 ];
@@ -54,7 +70,7 @@ export default function StatistikPage() {
               Statistik Dataset Batik
             </h1>
             <p className={`${cormorant.className} mt-1 text-lg text-[#4A5568] leading-snug`}>
-              Dataset Kaggle berisi 500 citra dari 20 jenis motif batik
+              Dataset Batikku berisi 956 citra bersih dari 20 jenis motif batik
             </p>
           </div>
 
